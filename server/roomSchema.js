@@ -18,26 +18,18 @@ const roomSchema = new mongoose.Schema({
     }],
     gameState: {
         type: String,
-        enum: ['waiting', 'in-progress', 'voting'],
+        enum: ['waiting', 'in-progress', 'voting', 'spy-guess'],
         default: 'waiting',
     },
-    voteOffCooldown: { 
-        //date when voting can next occur
+    voteOffCooldown: {
+        // date when voting can next occur
         type: Date,
         default: null
-    },
-    voteTimeoutID: { 
-        type: Number, 
-        default: null 
     },
     location: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Location',
         default: null
-    },
-    gameTimeoutID: { 
-        type: Number, 
-        default: null 
     },
     gameLength: {
         type: Number,
