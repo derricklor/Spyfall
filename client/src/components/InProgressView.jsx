@@ -7,6 +7,7 @@ import RoomChatCard from './RoomChatCard';
 import LocationsCard from './LocationsCard';
 import RevealRoleCard from './RevealRoleCard';
 import SpyGuessCard from './SpyGuessCard';
+import SpyGuessWaitingCard from './SpyGuessWaitingCard';
 import { SERVER_URL } from '../socket';
 
 const InProgressView = ({
@@ -24,6 +25,7 @@ const InProgressView = ({
     setModalRevealRole,
     modalSpyGuess,
     setModalSpyGuess,
+    isSpyGuessPhase,
     onLeaveRoom,
     onCallVote,
     onEndGame,
@@ -46,7 +48,13 @@ const InProgressView = ({
                     serverURL={SERVER_URL}
                     onSpyGuessLocation={onSpyGuessLocation}
                     onClose={() => setModalSpyGuess(false)}
+                    isLastChance={isSpyGuessPhase}
+                    countdown={countdown}
                 />,
+                document.body
+            )}
+            {isSpyGuessPhase && role !== 'Spy' && createPortal(
+                <SpyGuessWaitingCard countdown={countdown} />,
                 document.body
             )}
 
@@ -54,7 +62,7 @@ const InProgressView = ({
                 <LeaveRoomButton onLeave={() => onLeaveRoom(roomCode, playerCode)} />
                 {isGameRunning && <div className="flex justify-center text-2xl font-bold">Time {countdown}</div>}
                 <PlayerCard location={location} role={role} setModalSpyGuess={setModalSpyGuess} />
-                <ActionsCard playerList={playerList} view="in-progress" onCallVote={onCallVote} onEndGame={onEndGame} />
+                <ActionsCard playerList={playerList} view={isSpyGuessPhase ? 'spy-guess' : 'in-progress'} onCallVote={onCallVote} onEndGame={onEndGame} />
             </div>
 
             <div className="col-span-1 lg:col-start-2 lg:col-span-2 xl:col-start-3 xl:col-span-2 space-y-6">

@@ -81,6 +81,7 @@ const App = () => {
                         setModalRevealRole={game.setModalRevealRole}
                         modalSpyGuess={game.modalSpyGuess}
                         setModalSpyGuess={game.setModalSpyGuess}
+                        isSpyGuessPhase={game.isSpyGuessPhase}
                         onLeaveRoom={game.actions.leaveRoom}
                         onCallVote={game.actions.callVote}
                         onEndGame={game.actions.endGame}

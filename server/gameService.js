@@ -166,7 +166,7 @@ async function startSpyLastChance(io, room, spyNames, locationName) {
 
     const endDate = new Date(Date.now() + SPY_GUESS_DURATION_MS);
     io.to(roomCode).emit('message', {
-        type: 'voteEnded',
+        type: 'spyGuessStarted',
         message: 'You have correctly guessed the Spy! The Spy has 30 seconds to guess one location to steal the win.',
         endDate,
     });

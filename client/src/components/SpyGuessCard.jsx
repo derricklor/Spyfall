@@ -2,7 +2,14 @@ import Card from './Card';
 import { useState, useContext } from 'react';
 import PlayerContext from '../contexts/PlayerContext';
 
-const SpyGuessCard = ({ locationsArr, serverURL, onSpyGuessLocation, onClose }) => {
+const SpyGuessCard = ({
+    locationsArr,
+    serverURL,
+    onSpyGuessLocation,
+    onClose,
+    isLastChance = false,
+    countdown = '',
+}) => {
     //onSpyGuessLocation takes (roomCode, playerCode, guessedLocation)
     const playerContextObj = useContext(PlayerContext); // roomCode, playerCode, playerName, role
     const [selectedLocationID, setSelectedLocationID] = useState(null);
@@ -13,7 +20,22 @@ const SpyGuessCard = ({ locationsArr, serverURL, onSpyGuessLocation, onClose }) 
 
     return (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-10">
-            <Card title="Guess the location" className="p-6 mt-6 w-fit h-fit flex flex-col space-y-4">
+            <Card
+                title={isLastChance ? 'Last Chance: Guess the Location' : 'Guess the location'}
+                className="p-6 mt-6 w-fit h-fit flex flex-col space-y-4"
+            >
+                {isLastChance && (
+                    <div className="text-center space-y-1">
+                        <p className="text-sm font-medium text-[var(--danger)]">
+                            You were caught! Pick one location to steal the win.
+                        </p>
+                        {countdown && (
+                            <p className="text-xl font-bold text-[var(--dark)] dark:text-[var(--light)]">
+                                Time {countdown}
+                            </p>
+                        )}
+                    </div>
+                )}
                 <div className="space-y-6 pt-8 pb-8 border-t border-b border-[var(--secondary)]">
                     <div className="grid grid-cols-3 gap-3">
                         {locationsArr?.map((location) => (
@@ -47,16 +69,18 @@ const SpyGuessCard = ({ locationsArr, serverURL, onSpyGuessLocation, onClose }) 
                             </svg>
 
                         </button>
-                        <button
-                            className="flex items-center justify-center gap-2 space-x-2 py-2 px-4 rounded-3xl font-medium transition text-[var(--dark)]
-                            duration-500 shadow-md bg-[var(--danger)] hover:brightness-80 hover:cursor-pointer hover:scale-105 z-5"
-                            onClick={onClose}>
-                            Cancel
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                            </svg>
+                        {!isLastChance && (
+                            <button
+                                className="flex items-center justify-center gap-2 space-x-2 py-2 px-4 rounded-3xl font-medium transition text-[var(--dark)]
+                                duration-500 shadow-md bg-[var(--danger)] hover:brightness-80 hover:cursor-pointer hover:scale-105 z-5"
+                                onClick={onClose}>
+                                Cancel
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                </svg>
 
-                        </button>
+                            </button>
+                        )}
                     </div>
             </Card>
         </div>
