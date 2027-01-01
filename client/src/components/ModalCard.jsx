@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from 'react';
 import Card from './Card';
 
 const ModalSection = ({ header, value, text, isDanger = false }) => (
@@ -30,10 +31,40 @@ const ModalCard = ({
     children,
     buttonText = 'Continue',
     onAction,
+    autoCloseSeconds,
     showArrow = true,
     className = '',
 }) => {
+    const [secondsLeft, setSecondsLeft] = useState(autoCloseSeconds ?? null);
+    const onActionRef = useRef(onAction);
+
+    useEffect(() => {
+        onActionRef.current = onAction;
+    }, [onAction]);
+
+    useEffect(() => {
+        if (!autoCloseSeconds || autoCloseSeconds <= 0) {
+            setSecondsLeft(null);
+            return;
+        }
+
+        setSecondsLeft(autoCloseSeconds);
+        const timer = setInterval(() => {
+            setSecondsLeft(prev => {
+                if (prev === null || prev <= 1) {
+                    clearInterval(timer);
+                    onActionRef.current?.();
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [autoCloseSeconds]);
+
     const resolvedSections = sections ?? ((header || value || text) ? [{ header, value, text, isDanger }] : []);
+    const resolvedButtonText = autoCloseSeconds && secondsLeft !== null ? `${buttonText} (${secondsLeft}s)` : buttonText;
 
     return (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-10">
@@ -50,7 +81,7 @@ const ModalCard = ({
                             duration-500 shadow-md bg-[var(--primary)] hover:bg-[var(--primary)] hover:brightness-80 hover:cursor-pointer hover:scale-105"
                         onClick={onAction}
                     >
-                        {buttonText}
+                        {resolvedButtonText}
                         {showArrow && (
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />

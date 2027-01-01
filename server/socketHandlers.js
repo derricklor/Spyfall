@@ -254,7 +254,7 @@ function registerSocketHandlers(io, socket) {
             ack(callback, { status: 'error', message: 'Game is not in voting state.' });
             return;
         }
-        if (!room.players.some(p => p.playerCode === votedForID)) {
+        if (votedForID !== null && !room.players.some(p => p.playerCode === votedForID)) {
             ack(callback, { status: 'error', message: 'You voted for an invalid player.' });
             return;
         }

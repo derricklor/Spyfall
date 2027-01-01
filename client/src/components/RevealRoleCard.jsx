@@ -1,6 +1,8 @@
 import ModalCard from './ModalCard';
 import { createSection, createSections } from '../utils/modalSections';
 
+const REVEAL_ROLE_SECONDS = 10;
+
 const RevealRoleCard = ({ role, location, onContinue }) => {
     const isSpy = role === 'Spy';
 
@@ -28,6 +30,7 @@ const RevealRoleCard = ({ role, location, onContinue }) => {
             title="The game is about to begin!"
             sections={sections}
             buttonText="Continue"
+            autoCloseSeconds={REVEAL_ROLE_SECONDS}
             onAction={onContinue}
         />
     );

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import PlayerContext from '../contexts/PlayerContext';
 import LeaveRoomButton from './LeaveRoomButton';
@@ -8,7 +8,7 @@ import LocationsCard from './LocationsCard';
 import ModalCard from './ModalCard';
 import { SERVER_URL } from '../socket';
 
-const GAME_OUTCOME_DURATION_MS = 10 * 1000;
+const GAME_OUTCOME_SECONDS = 10;
 
 const WaitingView = ({
     roomCode,
@@ -25,14 +25,6 @@ const WaitingView = ({
 }) => {
     const [isCodeCopied, setIsCodeCopied] = useState(false);
 
-    useEffect(() => {
-        if (!gameOutcomeModal) return;
-        const timer = setTimeout(() => {
-            setGameOutcomeModal(null);
-        }, GAME_OUTCOME_DURATION_MS);
-        return () => clearTimeout(timer);
-    }, [gameOutcomeModal, setGameOutcomeModal]);
-
     const handleCopyCode = () => {
         navigator.clipboard.writeText(roomCode);
         setIsCodeCopied(true);
@@ -48,6 +40,7 @@ const WaitingView = ({
                         header={gameOutcomeModal.header}
                         text={gameOutcomeModal.text}
                         buttonText="Continue"
+                        autoCloseSeconds={GAME_OUTCOME_SECONDS}
                         onAction={() => setGameOutcomeModal(null)}
                     />,
                     document.body
