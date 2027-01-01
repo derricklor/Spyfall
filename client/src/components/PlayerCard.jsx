@@ -30,11 +30,11 @@ const PlayerCard = ({ location, role, setModalSpyGuess }) => {
                     </svg> */}
                     <div className="grid grid-cols-2 items-center justify-center">
 
-                        <span className="col-span-1 text-xl font-light text-[var(--dark)] dark:text-[var(--light)]">Your role is: </span>
+                        <span className="col-span-1 text-xl font-light text-[var(--dark)] dark:text-[var(--light)]">Role: </span>
                         <span className={`col-span-1 text-xl font-bold ml-2 ${isSpy ? 'text-[var(--danger)]' : 'text-[var(--primary-dark)] dark:text-[var(--primary)]'}`}>
                             {role}
                         </span>
-                        <span className="col-span-1 text-xl font-light text-[var(--dark)] dark:text-[var(--light)]">The location is: </span>
+                        <span className="col-span-1 text-xl font-light text-[var(--dark)] dark:text-[var(--light)]">Location: </span>
                         <span className="col-span-1 text-xl font-bold ml-2 text-[var(--dark)] dark:text-[var(--light)]">
                             {isSpy ? "???" : location}
                         </span>

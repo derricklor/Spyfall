@@ -14,6 +14,7 @@ export function useSpyfallGame(showToast) {
     const [modalRevealRole, setModalRevealRole] = useState(false);
     const [modalSpyGuess, setModalSpyGuess] = useState(false);
     const [isSpyGuessPhase, setIsSpyGuessPhase] = useState(false);
+    const [gameOutcomeModal, setGameOutcomeModal] = useState(null);
 
     const [roomChat, setRoomChat] = useState(WELCOME_CHAT);
     const [locationsArr, setLocationsArr] = useState([]);
@@ -29,6 +30,7 @@ export function useSpyfallGame(showToast) {
     const playerNameRef = useRef(playerName);
     const roleRef = useRef(role);
     const showToastRef = useRef(showToast);
+    const lastAnnouncementRef = useRef('');
 
     useEffect(() => {
         playerNameRef.current = playerName;
@@ -134,6 +136,8 @@ export function useSpyfallGame(showToast) {
             setLocation(null);
             setIsGameRunning(false);
             setIsSpyGuessPhase(false);
+            setGameOutcomeModal(null);
+            lastAnnouncementRef.current = '';
             showToastRef.current('Left room successfully.', 'info');
             localStorage.removeItem('spyfallPlayerInfo');
         });
@@ -204,9 +208,12 @@ export function useSpyfallGame(showToast) {
                     showToastRef.current('An error occurred: ' + data.message, 'error');
                     break;
                 case 'announcement':
+                    lastAnnouncementRef.current = data.message;
                     appendChat(data.message);
                     break;
                 case 'gameStarted':
+                    lastAnnouncementRef.current = '';
+                    setGameOutcomeModal(null);
                     appendChat(data.message);
                     showToastRef.current('Game has started!', 'success');
                     setGameEndDate(new Date(data.endDate));
@@ -252,10 +259,20 @@ export function useSpyfallGame(showToast) {
                         showToastRef.current('You caught the Spy! Waiting for their location guess.', 'warning');
                     }
                     break;
-                case 'resetRoom':
+                case 'resetRoom': {
+                    const outcomeText =
+                        data.message === 'The game has finished.' && lastAnnouncementRef.current
+                            ? lastAnnouncementRef.current
+                            : '';
                     setModalRevealRole(false);
                     setModalSpyGuess(false);
                     setIsSpyGuessPhase(false);
+                    setGameOutcomeModal({
+                        title: 'Game Over',
+                        header: data.message,
+                        text: outcomeText,
+                    });
+                    lastAnnouncementRef.current = '';
                     setView('waiting');
                     appendChat(data.message);
                     setRole(null);
@@ -263,6 +280,7 @@ export function useSpyfallGame(showToast) {
                     showToastRef.current('Room has been reset.', 'info');
                     setIsGameRunning(false);
                     break;
+                }
                 case 'playerJoined':
                     appendChat(data.message);
                     setPlayerList(prev => [...prev, { name: data.playerName, playerID: data.playerID, isHost: false }]);
@@ -305,6 +323,8 @@ export function useSpyfallGame(showToast) {
         modalSpyGuess,
         setModalSpyGuess,
         isSpyGuessPhase,
+        gameOutcomeModal,
+        setGameOutcomeModal,
         roomChat,
         locationsArr,
         playerList,
