@@ -1,12 +1,10 @@
 import './App.css';
 import { useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import PlayerContext from './contexts/PlayerContext';
 import SetupCard from './components/SetupCard';
 import LoadingCard from './components/LoadingCard';
 import Toast from './components/Toast';
 import Navbar from './components/Navbar';
-import ModalCard from './components/ModalCard';
 import WaitingView from './components/WaitingView';
 import InProgressView from './components/InProgressView';
 import VoteView from './components/VoteView';
@@ -61,6 +59,8 @@ const App = () => {
                         playerList={game.playerList}
                         roomChat={game.roomChat}
                         locationsArr={game.locationsArr}
+                        gameOutcomeModal={game.gameOutcomeModal}
+                        setGameOutcomeModal={game.setGameOutcomeModal}
                         onLeaveRoom={game.actions.leaveRoom}
                         onStartGame={game.actions.startGame}
                         onSendChatMessage={game.actions.sendChatMessage}
@@ -132,17 +132,6 @@ const App = () => {
             <main className="w-full h-full flex flex-col">
                 {renderView()}
             </main>
-
-            {game.gameOutcomeModal && createPortal(
-                <ModalCard
-                    title={game.gameOutcomeModal.title}
-                    header={game.gameOutcomeModal.header}
-                    text={game.gameOutcomeModal.text}
-                    buttonText="Continue"
-                    onAction={() => game.setGameOutcomeModal(null)}
-                />,
-                document.body
-            )}
 
             <div className="fixed bottom-20 right-8 z-50">
                 {toasts.map((toast, index) => (

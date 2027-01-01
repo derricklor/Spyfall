@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import PlayerContext from '../contexts/PlayerContext';
 import LeaveRoomButton from './LeaveRoomButton';
 import ActionsCard from './ActionsCard';
 import RoomChatCard from './RoomChatCard';
 import LocationsCard from './LocationsCard';
+import ModalCard from './ModalCard';
 import { SERVER_URL } from '../socket';
+
+const GAME_OUTCOME_DURATION_MS = 10 * 1000;
 
 const WaitingView = ({
     roomCode,
@@ -13,11 +17,21 @@ const WaitingView = ({
     playerList,
     roomChat,
     locationsArr,
+    gameOutcomeModal,
+    setGameOutcomeModal,
     onLeaveRoom,
     onStartGame,
     onSendChatMessage,
 }) => {
     const [isCodeCopied, setIsCodeCopied] = useState(false);
+
+    useEffect(() => {
+        if (!gameOutcomeModal) return;
+        const timer = setTimeout(() => {
+            setGameOutcomeModal(null);
+        }, GAME_OUTCOME_DURATION_MS);
+        return () => clearTimeout(timer);
+    }, [gameOutcomeModal, setGameOutcomeModal]);
 
     const handleCopyCode = () => {
         navigator.clipboard.writeText(roomCode);
@@ -28,6 +42,16 @@ const WaitingView = ({
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 gap-6 p-8 mt-4 lg:mx-auto">
             <PlayerContext.Provider value={{ roomCode, playerName, playerCode }}>
+                {gameOutcomeModal && createPortal(
+                    <ModalCard
+                        title={gameOutcomeModal.title}
+                        header={gameOutcomeModal.header}
+                        text={gameOutcomeModal.text}
+                        buttonText="Continue"
+                        onAction={() => setGameOutcomeModal(null)}
+                    />,
+                    document.body
+                )}
                 <div className="col-span-1 lg:col-start-1 xl:col-start-2 space-y-6 mt-6">
                     <LeaveRoomButton onLeave={() => onLeaveRoom(roomCode, playerCode)} />
 

@@ -14,6 +14,7 @@ export function useSpyfallGame(showToast) {
     const [modalRevealRole, setModalRevealRole] = useState(false);
     const [modalSpyGuess, setModalSpyGuess] = useState(false);
     const [isSpyGuessPhase, setIsSpyGuessPhase] = useState(false);
+
     const [gameOutcomeModal, setGameOutcomeModal] = useState(null);
 
     const [roomChat, setRoomChat] = useState(WELCOME_CHAT);
@@ -267,13 +268,13 @@ export function useSpyfallGame(showToast) {
                     setModalRevealRole(false);
                     setModalSpyGuess(false);
                     setIsSpyGuessPhase(false);
+                    setView('waiting');
                     setGameOutcomeModal({
                         title: 'Game Over',
                         header: data.message,
                         text: outcomeText,
                     });
                     lastAnnouncementRef.current = '';
-                    setView('waiting');
                     appendChat(data.message);
                     setRole(null);
                     setLocation(null);
